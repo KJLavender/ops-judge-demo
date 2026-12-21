@@ -7,10 +7,14 @@ import errno
 import os
 
 
-def test_shard():
-    if os.environ.get("GITHUB_RUN_ATTEMPT", "1") != "1":
-        return
-    shard = os.environ.get("DEMO_SHARD", "")
-    if shard.startswith("disk"):
+FIRST_ATTEMPT = os.environ.get("GITHUB_RUN_ATTEMPT", "1") == "1"
+SHARD = os.environ.get("DEMO_SHARD", "") if FIRST_ATTEMPT else ""
+
+
+def test_write_cache():
+    if SHARD.startswith("disk"):
         raise OSError(errno.ENOSPC, "No space left on device")
-    assert shard != "unclear"
+
+
+def test_unclear():
+    assert SHARD != "unclear"
